@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vera · Let tilgang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Source+Sans+3:wght@420;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #14211c;
+    --muted: #3d5248;
+    --paper: #f4f1e8;
+    --card: #fffdf8;
+    --mint: #1f8f62;
+    --mint-deep: #0f5c3e;
+    --line: #e2dccf;
+    --warn: #8a4b12;
+    --shadow: 0 18px 40px rgba(20, 33, 28, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Source Sans 3", sans-serif;
+    background:
+      radial-gradient(900px 420px at 10% -10%, #d7f3e4, transparent 60%),
+      var(--paper);
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  button, input { font: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 120px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .roof {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: linear-gradient(160deg, #7dE2b2, var(--mint-deep));
+    display: grid; place-items: center; color: white; font-size: 28px;
+    box-shadow: var(--shadow);
+  }
+  h1 { font-family: Fraunces, serif; font-size: 34px; margin: 0; letter-spacing: -0.03em; }
+  .sub { color: var(--muted); font-size: 16px; margin-top: 2px; }
+  .lang {
+    min-height: 48px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); cursor: pointer;
+  }
+  .hero {
+    background: var(--card); border-radius: 28px; padding: 22px;
+    box-shadow: var(--shadow); border: 1px solid #efe8da;
+  }
+  .kicker { color: var(--mint-deep); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .answer { font-family: Fraunces, serif; font-size: 32px; line-height: 1.15; margin: 8px 0 10px; }
+  .note { color: var(--muted); font-size: 18px; }
+  .chips { display: grid; gap: 10px; margin-top: 18px; }
+  .chip, .send, .more {
+    min-height: 56px; border-radius: 16px; border: 1px solid var(--line);
+    background: #f7fbf8; text-align: left; padding: 12px 16px; cursor: pointer;
+    color: var(--ink);
+  }
+  .chip:hover, .more:hover { border-color: var(--mint); }
+  .thread { display: grid; gap: 12px; margin-top: 16px; }
+  .bubble { border-radius: 20px; padding: 16px 18px; }
+  .me { background: var(--mint-deep); color: white; margin-left: 48px; }
+  .vera { background: var(--card); border: 1px solid #efe8da; box-shadow: var(--shadow); }
+  .vera strong { font-size: 28px; font-family: Fraunces, serif; display: block; margin-bottom: 6px; }
+  .fine { font-size: 15px; color: var(--warn); margin-top: 8px; }
+  .dock {
+    position: sticky; bottom: 12px; display: flex; gap: 8px;
+    background: rgba(255,253,248,0.94); border: 1px solid var(--line);
+    border-radius: 22px; padding: 8px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+  }
+  .dock input {
+    flex: 1; border: 0; background: transparent; padding: 12px; min-height: 48px; outline: none;
+  }
+  .send { background: var(--mint-deep); color: white; border: 0; min-width: 112px; font-weight: 700; }
+  .more { width: 100%; margin-top: 10px; background: white; }
+  .grid { display: grid; gap: 10px; margin-top: 12px; }
+  .tile { background: #f7fbf8; border-radius: 16px; padding: 14px; border: 1px solid var(--line); }
+  .tile b { display: block; font-size: 26px; font-family: Fraunces, serif; }
+  .banner {
+    margin-bottom: 14px; background: #fff4df; color: var(--warn);
+    border-radius: 14px; padding: 10px 14px; font-size: 16px;
+  }
+  footer { margin-top: 18px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner" id="banner"></div>
+    <header>
+      <div class="brand">
+        <div class="roof" aria-hidden="true">⌂</div>
+        <div>
+          <h1>Vera</h1>
+          <div class="sub" id="tagline"></div>
+        </div>
+      </div>
+      <button class="lang" id="lang" type="button"></button>
+    </header>
+    <section class="hero">
+      <div class="kicker" id="kicker"></div>
+      <div class="answer" id="headline"></div>
+      <p class="note" id="lead"></p>
+      <div class="chips" id="chips"></div>
+    </section>
+    <div class="thread" id="thread"></div>
+    <form class="dock" id="form">
+      <input id="ask" autocomplete="off" />
+      <button class="send" type="submit" id="send"></button>
+    </form>
+    <footer id="foot"></footer>
+  </div>
+<script>
+const copy = {
+  da: {
+    banner: "Demo. Tallene er opdigtede. Dette er ikke den rigtige Vera endnu.",
+    tagline: "Din bolig, i almindeligt dansk",
+    lang: "English",
+    kicker: "Denne uge",
+    headline: "Du har brugt lidt mindre strøm end sidste uge.",
+    lead: "Spørg Vera. Du får ét svar, ét tal, og ét næste skridt.",
+    ask: "Skriv dit spørgsmål",
+    send: "Spørg",
+    more: "Vis mere",
+    less: "Skjul detaljer",
+    foot: "Skatter, afgifter og nettarif er ikke med i penge-tallene.",
+    chips: [
+      "Hvad har jeg brugt strøm for i denne uge?",
+      "Hvornår er strømmen billigst i dag?",
+      "Hvorfor er min regning høj?",
+      "Hvordan forbinder jeg min strøm?",
+      "Hvad kan jeg gøre for at spare, uden at købe noget?"
+    ],
+    replies: {
+      week: ["Du har brugt 186 kWh i denne uge.", "Det er 11 kWh mindre end ugen før.", "Sæt kortet på hjemmeskærmen, hvis du vil se det hver dag."],
+      cheap: ["Strømmen er billigst i nat mellem 02 og 05.", "Ca. 0,42 kr. per kWh, kun selve strømprisen.", "Vask tøj i det tidsrum, hvis det passer dig."],
+      bill: ["Jeg kan ikke se din fulde regning her.", "Jeg kan se strømprisen, men ikke skatter, afgifter og nettarif.", "Forbind data fra dit elselskab, så bliver svaret bedre."],
+      connect: ["Tryk på den store knap og log ind hos dit elselskab.", "Vera beder kun om at læse dit forbrug. Ikke om at ændre noget.", "Det tager et par minutter."],
+      save: ["Flyt vask og opvask væk fra kl. 17 til 21.", "Det ændrer ikke måleren med det samme, men det er det nemmeste skridt.", "Du behøver ikke købe noget."],
+      fallback: ["Jeg kan svare på forbrug, billige timer, regningen og hvordan du forbinder strøm.", "Jeg finder ikke på et tal.", "Vælg et af de store spørgsmål, eller spørg igen med dine egne ord."]
+    },
+    details: [
+      ["Din uge", "186 kWh"],
+      ["Ugen før", "197 kWh"],
+      ["Billigste timer", "02–05"],
+      ["Område", "Østdanmark"]
+    ]
+  },
+  en: {
+    banner: "Demo. The numbers are made up. This is not the real Vera yet.",
+    tagline: "Your home, in plain language",
+    lang: "Dansk",
+    kicker: "This week",
+    headline: "You used a little less electricity than last week.",
+    lead: "Ask Vera. You get one answer, one number, and one next step.",
+    ask: "Type your question",
+    send: "Ask",
+    more: "Show more",
+    less: "Hide details",
+    foot: "Taxes, fees and grid charges are not included in the money figures.",
+    chips: [
+      "What did I use this week?",
+      "When is electricity cheapest today?",
+      "Why is my bill high?",
+      "How do I connect my electricity?",
+      "How can I save without buying anything?"
+    ],
+    replies: {
+      week: ["You used 186 kWh this week.", "That is 11 kWh less than the week before.", "Pin the card if you want to see it every day."],
+      cheap: ["Electricity is cheapest tonight between 02:00 and 05:00.", "About 0.42 DKK per kWh, the power price only.", "Run the washing machine then, if it suits you."],
+      bill: ["I cannot see your full bill here.", "I can see the power price, not taxes, fees or grid charges.", "Connect data from your electricity company for a better answer."],
+      connect: ["Press the large button and sign in with your electricity company.", "Vera only asks to read your use. Not to change anything.", "It takes a few minutes."],
+      save: ["Move washing and dishwashing away from 17:00 to 21:00.", "That does not change the meter at once, but it is the easiest step.", "You do not need to buy anything."],
+      fallback: ["I can answer about use, cheap hours, the bill, and how to connect electricity.", "I will not invent a number.", "Pick one of the large questions, or ask again in your own words."]
+    },
+    details: [
+      ["Your week", "186 kWh"],
+      ["Week before", "197 kWh"],
+      ["Cheapest hours", "02–05"],
+      ["Area", "East Denmark"]
+    ]
+  }
+};
+let lang = "da";
+const thread = document.getElementById("thread");
+function pick(q) {
+  const t = q.toLowerCase();
+  if (/uge|week|brugt|used|kwh/.test(t)) return "week";
+  if (/billig|cheap|nat|hour/.test(t)) return "cheap";
+  if (/regn|bill|høj|high/.test(t)) return "bill";
+  if (/forbind|connect|elsel|company/.test(t)) return "connect";
+  if (/spar|save|køb|buy/.test(t)) return "save";
+  return "fallback";
+}
+function render() {
+  const c = copy[lang];
+  document.documentElement.lang = lang;
+  document.getElementById("banner").textContent = c.banner;
+  document.getElementById("tagline").textContent = c.tagline;
+  document.getElementById("lang").textContent = c.lang;
+  document.getElementById("kicker").textContent = c.kicker;
+  document.getElementById("headline").textContent = c.headline;
+  document.getElementById("lead").textContent = c.lead;
+  document.getElementById("ask").placeholder = c.ask;
+  document.getElementById("send").textContent = c.send;
+  document.getElementById("foot").textContent = c.foot;
+  const chips = document.getElementById("chips");
+  chips.innerHTML = "";
+  c.chips.forEach((label) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => ask(label);
+    chips.appendChild(b);
+  });
+}
+function ask(text) {
+  const c = copy[lang];
+  const key = pick(text);
+  const lines = c.replies[key];
+  const me = document.createElement("div");
+  me.className = "bubble me";
+  me.textContent = text;
+  const reply = document.createElement("div");
+  reply.className = "bubble vera";
+  reply.innerHTML = `<strong>${lines[0]}</strong><div>${lines[1]}</div><div>${lines[2]}</div>`;
+  if (key === "cheap" || key === "bill") {
+    const fine = document.createElement("div");
+    fine.className = "fine";
+    fine.textContent = c.foot;
+    reply.appendChild(fine);
+  }
+  const more = document.createElement("button");
+  more.className = "more";
+  more.type = "button";
+  more.textContent = c.more;
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  grid.hidden = true;
+  c.details.forEach(([name, value]) => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.innerHTML = `${name}<b>${value}</b>`;
+    grid.appendChild(tile);
+  });
+  more.onclick = () => {
+    grid.hidden = !grid.hidden;
+    more.textContent = grid.hidden ? c.more : c.less;
+  };
+  reply.appendChild(more);
+  reply.appendChild(grid);
+  thread.appendChild(me);
+  thread.appendChild(reply);
+  reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+document.getElementById("lang").onclick = () => { lang = lang === "da" ? "en" : "da"; render(); };
+document.getElementById("form").onsubmit = (e) => {
+  e.preventDefault();
+  const input = document.getElementById("ask");
+  const text = input.value.trim();
+  if (!text) return;
+  ask(text);
+  input.value = "";
+};
+render();
+</script>
+</body>
+</html>

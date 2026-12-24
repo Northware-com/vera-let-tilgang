@@ -1,0 +1,228 @@
+import { useState, type ReactNode } from "react";
+import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { answer, copy, type Lang } from "./copy";
+
+const days = [
+  { d: "Man", kwh: 24 },
+  { d: "Tir", kwh: 31 },
+  { d: "Ons", kwh: 22 },
+  { d: "Tor", kwh: 28 },
+  { d: "Fre", kwh: 35 },
+  { d: "Lør", kwh: 26 },
+  { d: "Søn", kwh: 20 },
+];
+
+const jobs = {
+  da: [
+    ["12. jan", "Fyr, årligt eftersyn"],
+    ["3. feb", "Røgalarm, batteri"],
+    ["18. mar", "Tagrender"],
+  ],
+  en: [
+    ["12 Jan", "Boiler, yearly check"],
+    ["3 Feb", "Smoke alarm battery"],
+    ["18 Mar", "Gutters"],
+  ],
+};
+
+const people = {
+  da: [
+    ["VVS eksempel", "Dryppende hane. Ikke en rigtig virksomhed."],
+    ["Elektriker eksempel", "Stikkontakt. Ikke en rigtig virksomhed."],
+  ],
+  en: [
+    ["Plumber example", "Dripping tap. Not a real company."],
+    ["Electrician example", "Socket. Not a real company."],
+  ],
+};
+
+function Shell({
+  lang,
+  setLang,
+  children,
+}: {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  children: ReactNode;
+}) {
+  const c = copy[lang];
+  return (
+    <div className="mx-auto min-h-screen max-w-3xl bg-[#f4f1e8] px-4 pb-28 pt-4 text-[#14211c]">
+      <p className="mb-3 rounded-2xl bg-[#fff4df] px-4 py-3 text-base text-[#8a4b12]">{c.banner}</p>
+      <header className="mb-4 flex items-center justify-between">
+        <div>
+          <h1 className="font-serif text-4xl">Vera</h1>
+          <p className="text-lg text-[#3d5248]">{c.tagline}</p>
+        </div>
+        <button
+          className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
+          onClick={() => setLang(lang === "da" ? "en" : "da")}
+        >
+          {c.lang}
+        </button>
+      </header>
+      {children}
+      <nav className="fixed inset-x-0 bottom-0 border-t border-[#e2dccf] bg-[#fffdf8]/95">
+        <div className="mx-auto grid max-w-3xl grid-cols-5">
+          {c.nav.map(([to, label]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                `flex min-h-16 items-center justify-center text-center text-sm font-semibold ${isActive ? "text-[#0f5c3e]" : "text-[#3d5248]"}`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function Chat({ lang }: { lang: Lang }) {
+  const c = copy[lang];
+  const [items, setItems] = useState<{ who: "me" | "vera"; text: string }[]>([]);
+  const [text, setText] = useState("");
+  function ask(q: string) {
+    const lines = answer(lang, q);
+    setItems((prev) => [
+      ...prev,
+      { who: "me", text: q },
+      { who: "vera", text: lines.join(" ") },
+    ]);
+  }
+  return (
+    <section>
+      <div className="rounded-3xl bg-white p-5 shadow-sm">
+        <p className="text-sm font-bold uppercase tracking-wide text-[#0f5c3e]">{c.weekTitle}</p>
+        <p className="mt-1 font-serif text-3xl leading-tight">{c.weekLead}</p>
+        <div className="mt-4 grid gap-2">
+          {c.starters.map((q) => (
+            <button key={q} className="min-h-14 rounded-2xl bg-[#f7fbf8] px-4 text-left" onClick={() => ask(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3">
+        {items.map((item, i) => (
+          <p
+            key={i}
+            className={`rounded-2xl px-4 py-3 text-xl leading-snug ${item.who === "me" ? "ml-10 bg-[#0f5c3e] text-white" : "bg-white"}`}
+          >
+            {item.text}
+          </p>
+        ))}
+      </div>
+      <form
+        className="mt-4 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!text.trim()) return;
+          ask(text.trim());
+          setText("");
+        }}
+      >
+        <input
+          className="min-h-14 flex-1 rounded-2xl border border-[#e2dccf] bg-white px-4"
+          placeholder={c.ask}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button className="min-h-14 rounded-2xl bg-[#0f5c3e] px-5 font-bold text-white">{c.send}</button>
+      </form>
+      <p className="mt-3 text-sm text-[#8a4b12]">{c.foot}</p>
+    </section>
+  );
+}
+
+function Week({ lang }: { lang: Lang }) {
+  const c = copy[lang];
+  return (
+    <section className="rounded-3xl bg-white p-5">
+      <h2 className="font-serif text-3xl">{c.weekTitle}</h2>
+      <p className="mt-2 text-xl">{c.weekLead}</p>
+      <div className="mt-4 h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={days}>
+            <XAxis dataKey="d" />
+            <YAxis />
+            <Bar dataKey="kwh" fill="#1f8f62" radius={8} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-sm text-[#8a4b12]">{c.foot}</p>
+    </section>
+  );
+}
+
+function Calendar({ lang }: { lang: Lang }) {
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-serif text-3xl">{copy[lang].calTitle}</h2>
+      {jobs[lang].map(([when, what]) => (
+        <article key={when} className="rounded-2xl bg-white p-4">
+          <p className="text-sm font-bold text-[#0f5c3e]">{when}</p>
+          <p className="text-2xl">{what}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function Help({ lang }: { lang: Lang }) {
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-serif text-3xl">{copy[lang].helpTitle}</h2>
+      {people[lang].map(([name, note]) => (
+        <article key={name} className="rounded-2xl bg-white p-4">
+          <p className="text-2xl">{name}</p>
+          <p className="text-[#3d5248]">{note}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function Home({ lang }: { lang: Lang }) {
+  const nav = useNavigate();
+  const c = copy[lang];
+  const [step, setStep] = useState(0);
+  const steps = lang === "da"
+    ? ["Din adresse er gemt som eksempel: Østerbro.", "Næste skridt er data fra dit elselskab.", "I demoen forbinder vi ikke noget rigtigt."]
+    : ["Your address is saved as an example: Østerbro.", "Next is data from your electricity company.", "This demo does not connect anything real."];
+  return (
+    <section className="rounded-3xl bg-white p-5">
+      <h2 className="font-serif text-3xl">{c.homeTitle}</h2>
+      <p className="mt-2 text-xl">{steps[step]}</p>
+      <button
+        className="mt-4 min-h-14 w-full rounded-2xl bg-[#0f5c3e] font-bold text-white"
+        onClick={() => setStep((n) => Math.min(n + 1, steps.length - 1))}
+      >
+        {c.connect}
+      </button>
+      <button className="mt-3 min-h-14 w-full rounded-2xl border" onClick={() => nav("/")}>
+        {c.tagline}
+      </button>
+    </section>
+  );
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>("da");
+  return (
+    <Shell lang={lang} setLang={setLang}>
+      <Routes>
+        <Route path="/" element={<Chat lang={lang} />} />
+        <Route path="/uge" element={<Week lang={lang} />} />
+        <Route path="/kalender" element={<Calendar lang={lang} />} />
+        <Route path="/hjaelp" element={<Help lang={lang} />} />
+        <Route path="/bolig" element={<Home lang={lang} />} />
+      </Routes>
+    </Shell>
+  );
+}

@@ -120,6 +120,13 @@ function Chat({ lang }: { lang: Lang }) {
   const [text, setText] = useState("");
   const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
+    if (/start forfra|start over|slet alt|clear all/.test(q.toLowerCase())) {
+      localStorage.removeItem("vera-chat");
+      localStorage.removeItem("vera-visits");
+      localStorage.removeItem("vera-project");
+      setItems([]);
+      return;
+    }
     if (/besøg|visit|ønske|wish/.test(q.toLowerCase())) {
       let visits: { project: string }[] = [];
       try { visits = JSON.parse(localStorage.getItem("vera-visits") || "[]"); } catch { visits = []; }

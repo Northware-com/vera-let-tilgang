@@ -145,6 +145,19 @@ function Chat({ lang }: { lang: Lang }) {
             className={`rounded-2xl px-4 py-3 text-xl leading-snug ${item.who === "me" ? "ml-10 bg-[#0f5c3e] text-white" : "bg-white"}`}
           >
             <p>{item.text}</p>
+            {item.who === "vera" && (
+              <button
+                className="mt-3 min-h-12 rounded-xl border px-4 text-base"
+                onClick={() => {
+                  window.speechSynthesis.cancel();
+                  const utter = new SpeechSynthesisUtterance(item.text);
+                  utter.lang = lang === "da" ? "da-DK" : "en-GB";
+                  window.speechSynthesis.speak(utter);
+                }}
+              >
+                {lang === "da" ? "Læs op" : "Read aloud"}
+              </button>
+            )}
             {item.to && item.action && (
               <button className="mt-3 min-h-12 rounded-xl bg-[#0f5c3e] px-4 text-base font-bold text-white" onClick={() => nav(item.to!)}>
                 {item.action}

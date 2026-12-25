@@ -47,20 +47,33 @@ function Shell({
   children: ReactNode;
 }) {
   const c = copy[lang];
+  const [big, setBig] = useState(() => localStorage.getItem("vera-big") === "1");
   return (
-    <div className="mx-auto min-h-screen max-w-3xl bg-[#f4f1e8] px-4 pb-28 pt-4 text-[#14211c]">
+    <div className={`mx-auto min-h-screen max-w-3xl bg-[#f4f1e8] px-4 pb-28 pt-4 text-[#14211c] ${big ? "text-2xl" : ""}`}>
       <p className="mb-3 rounded-2xl bg-[#fff4df] px-4 py-3 text-base text-[#8a4b12]">{c.banner}</p>
       <header className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="font-serif text-4xl">Vera</h1>
           <p className="text-lg text-[#3d5248]">{c.tagline}</p>
         </div>
-        <button
-          className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
-          onClick={() => setLang(lang === "da" ? "en" : "da")}
-        >
-          {c.lang}
-        </button>
+        <div className="flex gap-2">
+          <button
+            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
+            onClick={() => {
+              const next = !big;
+              setBig(next);
+              localStorage.setItem("vera-big", next ? "1" : "0");
+            }}
+          >
+            {lang === "da" ? "Større" : "Larger"}
+          </button>
+          <button
+            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
+            onClick={() => setLang(lang === "da" ? "en" : "da")}
+          >
+            {c.lang}
+          </button>
+        </div>
       </header>
       {children}
       <nav className="fixed inset-x-0 bottom-0 border-t border-[#e2dccf] bg-[#fffdf8]/95">

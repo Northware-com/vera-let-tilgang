@@ -281,6 +281,34 @@ const questions: Record<Lang, Record<string, [string, string[]][]>> = {
   },
 };
 
+function VisitAsk({ lang, project }: { lang: Lang; project: string }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [saved, setSaved] = useState(false);
+  return (
+    <form
+      className="mt-4 grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim() || !phone.trim()) return;
+        const visits = JSON.parse(localStorage.getItem("vera-visits") || "[]");
+        visits.push({ project, name: name.trim(), phone: phone.trim(), at: new Date().toISOString() });
+        localStorage.setItem("vera-visits", JSON.stringify(visits));
+        setSaved(true);
+      }}
+    >
+      <p className="text-lg text-[#8a4b12]">
+        {lang === "da" ? "Ikke sendt. Dette bliver kun på denne telefon." : "Not sent. This stays on this phone only."}
+      </p>
+      <input className="min-h-14 rounded-2xl border px-4" placeholder={lang === "da" ? "Dit navn" : "Your name"} value={name} onChange={(e) => setName(e.target.value)} />
+      <input className="min-h-14 rounded-2xl border px-4" placeholder={lang === "da" ? "Telefon" : "Phone"} value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <button className="min-h-14 rounded-2xl border font-bold" type="submit">
+        {saved ? (lang === "da" ? "Gemt her" : "Saved here") : (lang === "da" ? "Gem ønske om besøg" : "Save a visit request")}
+      </button>
+    </form>
+  );
+}
+
 function Projects({ lang }: { lang: Lang }) {
   const nav = useNavigate();
   const [params] = useSearchParams();
@@ -323,6 +351,7 @@ function Projects({ lang }: { lang: Lang }) {
             ? "N\u00e6ste skridt er et rigtigt bes\u00f8g. Jeg giver ikke en pris, og jeg bestiller ikke noget."
             : "The next step is a real visit. I will not give a price, and I will not order anything."}
         </p>
+        <VisitAsk lang={lang} project={picked} />
         <button className="mt-4 min-h-14 w-full rounded-2xl bg-[#0f5c3e] font-bold text-white" onClick={() => nav("/hjaelp")}>
           {copy[lang].helpTitle}
         </button>

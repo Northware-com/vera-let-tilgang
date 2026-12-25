@@ -85,14 +85,15 @@ function Shell({
 
 function Chat({ lang }: { lang: Lang }) {
   const c = copy[lang];
-  const [items, setItems] = useState<{ who: "me" | "vera"; text: string }[]>([]);
+  const nav = useNavigate();
+  const [items, setItems] = useState<{ who: "me" | "vera"; text: string; to?: string; action?: string }[]>([]);
   const [text, setText] = useState("");
   function ask(q: string) {
-    const lines = answer(lang, q);
+    const reply = answer(lang, q);
     setItems((prev) => [
       ...prev,
       { who: "me", text: q },
-      { who: "vera", text: lines.join(" ") },
+      { who: "vera", text: reply.lines.join(" "), to: reply.to, action: reply.action },
     ]);
   }
   return (
@@ -110,12 +111,17 @@ function Chat({ lang }: { lang: Lang }) {
       </div>
       <div className="mt-4 grid gap-3">
         {items.map((item, i) => (
-          <p
+          <div
             key={i}
             className={`rounded-2xl px-4 py-3 text-xl leading-snug ${item.who === "me" ? "ml-10 bg-[#0f5c3e] text-white" : "bg-white"}`}
           >
-            {item.text}
-          </p>
+            <p>{item.text}</p>
+            {item.to && item.action && (
+              <button className="mt-3 min-h-12 rounded-xl bg-[#0f5c3e] px-4 text-base font-bold text-white" onClick={() => nav(item.to!)}>
+                {item.action}
+              </button>
+            )}
+          </div>
         ))}
       </div>
       <form
@@ -135,7 +141,8 @@ function Chat({ lang }: { lang: Lang }) {
         />
         <button className="min-h-14 rounded-2xl bg-[#0f5c3e] px-5 font-bold text-white">{c.send}</button>
       </form>
-      <p className="mt-3 text-sm text-[#8a4b12]">{c.foot}</p>
+      <p className="mt-3 text-sm text-[#3d5248]">{c.rules}</p>
+      <p className="mt-1 text-sm text-[#8a4b12]">{c.foot}</p>
     </section>
   );
 }
@@ -161,13 +168,20 @@ function Week({ lang }: { lang: Lang }) {
 }
 
 function Calendar({ lang }: { lang: Lang }) {
+  const [done, setDone] = useState<Record<string, boolean>>({});
   return (
     <section className="grid gap-3">
       <h2 className="font-serif text-3xl">{copy[lang].calTitle}</h2>
       {jobs[lang].map(([when, what]) => (
         <article key={when} className="rounded-2xl bg-white p-4">
           <p className="text-sm font-bold text-[#0f5c3e]">{when}</p>
-          <p className="text-2xl">{what}</p>
+          <p className={`text-2xl ${done[when] ? "line-through opacity-50" : ""}`}>{what}</p>
+          <button
+            className="mt-3 min-h-12 rounded-xl border px-4"
+            onClick={() => setDone((prev) => ({ ...prev, [when]: !prev[when] }))}
+          >
+            {copy[lang].done}
+          </button>
         </article>
       ))}
     </section>

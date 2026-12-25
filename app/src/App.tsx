@@ -211,25 +211,70 @@ const projects = {
   ],
 };
 
-const questions = {
-  da: [
-    ["Hvad bor du i?", ["Hus", "Lejlighed"]],
-    ["Hvad varmer du med i dag?", ["Fyr", "Fjernvarme", "El"]],
-    ["Hvorn\u00e5r vil du g\u00f8re det?", ["I \u00e5r", "Jeg kigger bare"]],
-  ],
-  en: [
-    ["What do you live in?", ["House", "Flat"]],
-    ["What heats the home today?", ["Boiler", "District heat", "Electric"]],
-    ["When do you want to do it?", ["This year", "Just looking"]],
-  ],
-} as const;
+const questions: Record<Lang, Record<string, [string, string[]][]>> = {
+  da: {
+    Varmepumpe: [
+      ["Hvad varmer du med i dag?", ["Fyr", "Fjernvarme", "El"]],
+      ["Bor du i hus?", ["Ja, hus", "Nej, lejlighed"]],
+      ["Hvornår?", ["I år", "Jeg kigger bare"]],
+    ],
+    Tag: [
+      ["Hvad er der galt?", ["Det drypper", "Det er gammelt", "Jeg ved det ikke"]],
+      ["Hvor højt er huset?", ["En etage", "To etager eller mere"]],
+      ["Hvornår?", ["I år", "Jeg kigger bare"]],
+    ],
+    Vinduer: [
+      ["Hvad mærker du?", ["Det trækker", "De er i stykker", "Jeg ved det ikke"]],
+      ["Hvor mange?", ["Få", "Mange"]],
+      ["Hvornår?", ["I år", "Jeg kigger bare"]],
+    ],
+    Isolering: [
+      ["Hvor er det koldt?", ["Loftet", "Væggene", "Jeg ved det ikke"]],
+      ["Har du et loft, man kan gå på?", ["Ja", "Nej"]],
+      ["Hvornår?", ["I år", "Jeg kigger bare"]],
+    ],
+    Batteri: [
+      ["Har du solceller?", ["Ja", "Nej", "Jeg ved det ikke"]],
+      ["Er strømmen forbundet i Vera?", ["Ja", "Nej"]],
+      ["Hvornår?", ["I år", "Jeg kigger bare"]],
+    ],
+  },
+  en: {
+    "Heat pump": [
+      ["What heats the home today?", ["Boiler", "District heat", "Electric"]],
+      ["Do you live in a house?", ["Yes, a house", "No, a flat"]],
+      ["When?", ["This year", "Just looking"]],
+    ],
+    Roof: [
+      ["What is wrong?", ["It leaks", "It is old", "I do not know"]],
+      ["How tall is the house?", ["One storey", "Two or more"]],
+      ["When?", ["This year", "Just looking"]],
+    ],
+    Windows: [
+      ["What do you notice?", ["A draught", "They are broken", "I do not know"]],
+      ["How many?", ["A few", "Many"]],
+      ["When?", ["This year", "Just looking"]],
+    ],
+    Insulation: [
+      ["Where is it cold?", ["The loft", "The walls", "I do not know"]],
+      ["Can you walk in the loft?", ["Yes", "No"]],
+      ["When?", ["This year", "Just looking"]],
+    ],
+    Battery: [
+      ["Do you have solar panels?", ["Yes", "No", "I do not know"]],
+      ["Is electricity connected in Vera?", ["Yes", "No"]],
+      ["When?", ["This year", "Just looking"]],
+    ],
+  },
+};
 
 function Projects({ lang }: { lang: Lang }) {
   const nav = useNavigate();
   const [picked, setPicked] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
-  const q = questions[lang][step];
+  const set = questions[lang][picked ?? ""] ?? [];
+  const q = set[step];
   if (!picked) {
     return (
       <section className="grid gap-3">
@@ -244,7 +289,7 @@ function Projects({ lang }: { lang: Lang }) {
       </section>
     );
   }
-  if (step >= questions[lang].length) {
+  if (picked && step >= (questions[lang][picked]?.length ?? 0)) {
     const summary = `${picked}: ${answers.join(", ")}`;
     localStorage.setItem("vera-project", summary);
     return (

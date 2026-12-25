@@ -90,7 +90,7 @@ function Chat({ lang }: { lang: Lang }) {
   const [text, setText] = useState("");
   const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
-    const reply = answer(lang, q);
+    const reply = answer(lang, q, remembered);
     setItems((prev) => [
       ...prev,
       { who: "me", text: q },
@@ -102,7 +102,11 @@ function Chat({ lang }: { lang: Lang }) {
       <div className="rounded-3xl bg-white p-5 shadow-sm">
         <p className="text-sm font-bold uppercase tracking-wide text-[#0f5c3e]">{c.weekTitle}</p>
         <p className="mt-1 font-serif text-3xl leading-tight">{c.weekLead}</p>
-        {remembered && <p className="mt-3 text-lg text-[#0f5c3e]">{remembered}</p>}
+        {remembered && (
+          <button className="mt-3 min-h-14 w-full rounded-2xl bg-[#f7fbf8] px-4 text-left text-lg text-[#0f5c3e]" onClick={() => ask(lang === "da" ? "Hvad er næste skridt?" : "What is the next step?")}>
+            {remembered}
+          </button>
+        )}
         <div className="mt-4 grid gap-2">
           {c.starters.map((q) => (
             <button key={q} className="min-h-14 rounded-2xl bg-[#f7fbf8] px-4 text-left" onClick={() => ask(q)}>

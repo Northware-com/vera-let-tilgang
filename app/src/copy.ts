@@ -67,9 +67,18 @@ export const copy = {
 
 export type Reply = { lines: string[]; to?: string; action?: string };
 
-export function answer(lang: Lang, text: string): Reply {
+export function answer(lang: Lang, text: string, memory?: string | null): Reply {
   const t = text.toLowerCase();
   const da = lang === "da";
+  if (memory && /næste|next|mit projekt|my project|hvad nu|what now|husker|remember/.test(t)) {
+    return {
+      lines: da
+        ? [`Jeg husker: ${memory}.`, "Næste skridt er et rigtigt besøg.", "Jeg giver ikke en pris, og jeg bestiller ikke noget."]
+        : [`I remember: ${memory}.`, "The next step is a real visit.", "I will not give a price, and I will not order anything."],
+      to: "/projekter",
+      action: da ? "Se projekterne" : "See the projects",
+    };
+  }
   if (/uge|week|brugt|used|kwh/.test(t)) {
     return {
       lines: da

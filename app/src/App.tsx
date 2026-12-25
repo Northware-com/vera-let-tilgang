@@ -48,8 +48,9 @@ function Shell({
 }) {
   const c = copy[lang];
   const [big, setBig] = useState(() => localStorage.getItem("vera-big") === "1");
+  const [contrast, setContrast] = useState(() => localStorage.getItem("vera-contrast") === "1");
   return (
-    <div className={`mx-auto min-h-screen max-w-3xl bg-[#f4f1e8] px-4 pb-28 pt-4 text-[#14211c] ${big ? "text-2xl" : ""}`}>
+    <div className={`mx-auto min-h-screen max-w-3xl px-4 pb-28 pt-4 ${contrast ? "bg-black text-white" : "bg-[#f4f1e8] text-[#14211c]"} ${big ? "text-2xl" : ""}`}>
       <p className="mb-3 rounded-2xl bg-[#fff4df] px-4 py-3 text-base text-[#8a4b12]">{c.banner}</p>
       <header className="mb-4 flex items-center justify-between">
         <div>
@@ -58,7 +59,17 @@ function Shell({
         </div>
         <div className="flex gap-2">
           <button
-            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
+            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4 text-[#14211c]"
+            onClick={() => {
+              const next = !contrast;
+              setContrast(next);
+              localStorage.setItem("vera-contrast", next ? "1" : "0");
+            }}
+          >
+            {lang === "da" ? "Kontrast" : "Contrast"}
+          </button>
+          <button
+            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4 text-[#14211c]"
             onClick={() => {
               const next = !big;
               setBig(next);

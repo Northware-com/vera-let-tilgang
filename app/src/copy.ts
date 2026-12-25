@@ -67,6 +67,23 @@ export const copy = {
 
 export type Reply = { lines: string[]; to?: string; action?: string };
 
+function jobPath(lang: Lang, t: string): string {
+  if (lang === "da") {
+    if (/tag/.test(t) && !/varmepumpe/.test(t)) return "/projekter?job=Tag";
+    if (/vindue/.test(t)) return "/projekter?job=Vinduer";
+    if (/isol/.test(t)) return "/projekter?job=Isolering";
+    if (/batteri/.test(t)) return "/projekter?job=Batteri";
+    if (/varmepumpe/.test(t)) return "/projekter?job=Varmepumpe";
+    return "/projekter";
+  }
+  if (/roof/.test(t)) return "/projekter?job=Roof";
+  if (/window/.test(t)) return "/projekter?job=Windows";
+  if (/insul/.test(t)) return "/projekter?job=Insulation";
+  if (/battery/.test(t)) return "/projekter?job=Battery";
+  if (/heat pump/.test(t)) return "/projekter?job=Heat%20pump";
+  return "/projekter";
+}
+
 export function answer(lang: Lang, text: string, memory?: string | null): Reply {
   const t = text.toLowerCase();
   const da = lang === "da";
@@ -100,8 +117,8 @@ export function answer(lang: Lang, text: string, memory?: string | null): Reply 
       lines: da
         ? ["De store projekter er varmepumpe, tag, vinduer, isolering og batteri.", "Jeg giver ikke en pris. En pris kræver et rigtigt tilbud.", "Intet bliver bestilt her."]
         : ["The big projects are a heat pump, roof, windows, insulation and a battery.", "I will not give a price. A price needs a real quote.", "Nothing is ordered here."],
-      to: "/projekter",
-      action: da ? "Se projekterne" : "See the projects",
+      to: jobPath(lang, t),
+      action: da ? "Start samtalen" : "Start the conversation",
     };
   }
   if (/fyr|boiler|service|tilses|kalender|due|røg|smoke|tagrende|gutter/.test(t)) {

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { NavLink, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { answer, copy, type Lang } from "./copy";
 
@@ -270,7 +270,16 @@ const questions: Record<Lang, Record<string, [string, string[]][]>> = {
 
 function Projects({ lang }: { lang: Lang }) {
   const nav = useNavigate();
-  const [picked, setPicked] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const job = params.get("job");
+  const [picked, setPicked] = useState<string | null>(job);
+  useEffect(() => {
+    if (job) {
+      setPicked(job);
+      setStep(0);
+      setAnswers([]);
+    }
+  }, [job]);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const set = questions[lang][picked ?? ""] ?? [];

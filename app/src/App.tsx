@@ -205,21 +205,73 @@ const projects = {
   ],
 };
 
+const questions = {
+  da: [
+    ["Hvad bor du i?", ["Hus", "Lejlighed"]],
+    ["Hvad varmer du med i dag?", ["Fyr", "Fjernvarme", "El"]],
+    ["Hvorn\u00e5r vil du g\u00f8re det?", ["I \u00e5r", "Jeg kigger bare"]],
+  ],
+  en: [
+    ["What do you live in?", ["House", "Flat"]],
+    ["What heats the home today?", ["Boiler", "District heat", "Electric"]],
+    ["When do you want to do it?", ["This year", "Just looking"]],
+  ],
+} as const;
+
 function Projects({ lang }: { lang: Lang }) {
   const nav = useNavigate();
-  return (
-    <section className="grid gap-3">
-      <h2 className="font-serif text-3xl">{copy[lang].projectTitle}</h2>
-      <p className="text-lg text-[#3d5248]">{copy[lang].rules}</p>
-      {projects[lang].map(([name, note]) => (
-        <article key={name} className="rounded-2xl bg-white p-4">
-          <p className="text-2xl">{name}</p>
-          <p className="text-[#3d5248]">{note}</p>
-          <button className="mt-3 min-h-12 rounded-xl bg-[#0f5c3e] px-4 font-bold text-white" onClick={() => nav("/hjaelp")}>
-            {copy[lang].helpTitle}
+  const [picked, setPicked] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const q = questions[lang][step];
+  if (!picked) {
+    return (
+      <section className="grid gap-3">
+        <h2 className="font-serif text-3xl">{copy[lang].projectTitle}</h2>
+        <p className="text-lg text-[#3d5248]">{copy[lang].rules}</p>
+        {projects[lang].map(([name, note]) => (
+          <button key={name} className="rounded-2xl bg-white p-4 text-left" onClick={() => setPicked(name)}>
+            <p className="text-2xl">{name}</p>
+            <p className="text-[#3d5248]">{note}</p>
           </button>
-        </article>
-      ))}
+        ))}
+      </section>
+    );
+  }
+  if (step >= questions[lang].length) {
+    return (
+      <section className="rounded-3xl bg-white p-5">
+        <h2 className="font-serif text-3xl">{picked}</h2>
+        <p className="mt-3 text-xl">{answers.join(". ")}.</p>
+        <p className="mt-3 text-xl">
+          {lang === "da"
+            ? "N\u00e6ste skridt er et rigtigt bes\u00f8g. Jeg giver ikke en pris, og jeg bestiller ikke noget."
+            : "The next step is a real visit. I will not give a price, and I will not order anything."}
+        </p>
+        <button className="mt-4 min-h-14 w-full rounded-2xl bg-[#0f5c3e] font-bold text-white" onClick={() => nav("/hjaelp")}>
+          {copy[lang].helpTitle}
+        </button>
+        <button className="mt-3 min-h-14 w-full rounded-2xl border" onClick={() => { setPicked(null); setStep(0); setAnswers([]); }}>
+          {lang === "da" ? "V\u00e6lg et andet projekt" : "Pick another project"}
+        </button>
+      </section>
+    );
+  }
+  return (
+    <section className="rounded-3xl bg-white p-5">
+      <p className="text-sm font-bold text-[#0f5c3e]">{picked}</p>
+      <h2 className="mt-1 font-serif text-3xl">{q[0]}</h2>
+      <div className="mt-4 grid gap-3">
+        {q[1].map((choice) => (
+          <button
+            key={choice}
+            className="min-h-14 rounded-2xl bg-[#f7fbf8] text-xl"
+            onClick={() => { setAnswers((prev) => [...prev, choice]); setStep((n) => n + 1); }}
+          >
+            {choice}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

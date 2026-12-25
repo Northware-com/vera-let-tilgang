@@ -120,6 +120,33 @@ function Chat({ lang }: { lang: Lang }) {
   const [text, setText] = useState("");
   const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
+    if (/besøg|visit|ønske|wish/.test(q.toLowerCase())) {
+      let visits: { project: string }[] = [];
+      try { visits = JSON.parse(localStorage.getItem("vera-visits") || "[]"); } catch { visits = []; }
+      const reply = visits.length
+        ? {
+            lines: [
+              lang === "da" ? `Jeg har ${visits.length} ønske gemt på denne telefon.` : `I have ${visits.length} wish saved on this phone.`,
+              visits.map((v) => v.project).join(", "),
+              lang === "da" ? "Det er ikke sendt." : "It has not been sent.",
+            ],
+            to: "/bolig",
+            action: lang === "da" ? "Se boligen" : "See the home",
+          }
+        : {
+            lines: lang === "da"
+              ? ["Jeg har ikke et gemt ønske om besøg.", "Vælg et projekt først.", "Intet bliver sendt."]
+              : ["I do not have a saved visit wish.", "Pick a project first.", "Nothing is sent."],
+            to: "/projekter",
+            action: lang === "da" ? "Se projekterne" : "See the projects",
+          };
+      setItems((prev) => {
+        const next = [...prev, { who: "me" as const, text: q }, { who: "vera" as const, text: reply.lines.join(" "), to: reply.to, action: reply.action }];
+        localStorage.setItem("vera-chat", JSON.stringify(next.slice(-40)));
+        return next.slice(-40);
+      });
+      return;
+    }
     const reply = answer(lang, q, remembered);
     setItems((prev) => {
       const next = [

@@ -513,6 +513,17 @@ function Home({ lang }: { lang: Lang }) {
         {c.tagline}
       </button>
       <Visits lang={lang} />
+      <button
+        className="mt-4 min-h-14 w-full rounded-2xl border"
+        onClick={() => {
+          localStorage.removeItem("vera-chat");
+          localStorage.removeItem("vera-visits");
+          localStorage.removeItem("vera-project");
+          nav("/");
+        }}
+      >
+        {lang === "da" ? "Start forfra på denne telefon" : "Start over on this phone"}
+      </button>
     </section>
   );
 }

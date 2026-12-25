@@ -188,6 +188,42 @@ function Calendar({ lang }: { lang: Lang }) {
   );
 }
 
+const projects = {
+  da: [
+    ["Varmepumpe", "Skift fra fyr, hvis huset egner sig. Kræver et rigtigt tilbud."],
+    ["Tag", "Reparation eller nyt tag. Ingen pris her."],
+    ["Vinduer", "Tætte vinduer. En håndværker skal se dem."],
+    ["Isolering", "Loft eller væg. Ikke et gæt på besparelsen."],
+    ["Batteri", "Kun hvis strømmen allerede er forbundet. Ikke et køb."],
+  ],
+  en: [
+    ["Heat pump", "Replace the boiler if the house suits it. Needs a real quote."],
+    ["Roof", "Repair or a new roof. No price here."],
+    ["Windows", "Draught-proof windows. A tradesperson has to see them."],
+    ["Insulation", "Loft or walls. Not a guessed saving."],
+    ["Battery", "Only if electricity is already connected. Not a purchase."],
+  ],
+};
+
+function Projects({ lang }: { lang: Lang }) {
+  const nav = useNavigate();
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-serif text-3xl">{copy[lang].projectTitle}</h2>
+      <p className="text-lg text-[#3d5248]">{copy[lang].rules}</p>
+      {projects[lang].map(([name, note]) => (
+        <article key={name} className="rounded-2xl bg-white p-4">
+          <p className="text-2xl">{name}</p>
+          <p className="text-[#3d5248]">{note}</p>
+          <button className="mt-3 min-h-12 rounded-xl bg-[#0f5c3e] px-4 font-bold text-white" onClick={() => nav("/hjaelp")}>
+            {copy[lang].helpTitle}
+          </button>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 function Help({ lang }: { lang: Lang }) {
   return (
     <section className="grid gap-3">
@@ -233,6 +269,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Chat lang={lang} />} />
         <Route path="/uge" element={<Week lang={lang} />} />
+        <Route path="/projekter" element={<Projects lang={lang} />} />
         <Route path="/kalender" element={<Calendar lang={lang} />} />
         <Route path="/hjaelp" element={<Help lang={lang} />} />
         <Route path="/bolig" element={<Home lang={lang} />} />

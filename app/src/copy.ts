@@ -9,7 +9,7 @@ export const copy = {
     send: "Spørg",
     nav: [
       ["/", "Snak"],
-      ["/uge", "Uge"],
+      ["/projekter", "Projekter"],
       ["/kalender", "Kalender"],
       ["/hjaelp", "Hjælp"],
       ["/bolig", "Bolig"],
@@ -19,12 +19,13 @@ export const copy = {
       "Hvornår er strømmen billigst i dag?",
       "Hvornår skal fyret tilses?",
       "Hvem kan hjælpe med en dryppende hane?",
-      "Hvordan forbinder jeg min strøm?",
+      "Hvilke store projekter kan jeg tage fat på?",
     ],
     weekTitle: "Din uge",
     weekLead: "186 kWh. 11 mindre end ugen før.",
     calTitle: "Det der skal gøres",
     helpTitle: "Hjælp i nærheden",
+    projectTitle: "Store projekter",
     homeTitle: "Dit hjem",
     connect: "Forbind strøm",
     done: "Det er klaret",
@@ -39,7 +40,7 @@ export const copy = {
     send: "Ask",
     nav: [
       ["/", "Chat"],
-      ["/uge", "Week"],
+      ["/projekter", "Projects"],
       ["/kalender", "Calendar"],
       ["/hjaelp", "Help"],
       ["/bolig", "Home"],
@@ -49,12 +50,13 @@ export const copy = {
       "When is electricity cheapest today?",
       "When is the boiler due?",
       "Who can help with a dripping tap?",
-      "How do I connect my electricity?",
+      "Which big projects should I look at?",
     ],
     weekTitle: "Your week",
     weekLead: "186 kWh. 11 less than the week before.",
     calTitle: "What needs doing",
     helpTitle: "Help nearby",
+    projectTitle: "Big projects",
     homeTitle: "Your home",
     connect: "Connect electricity",
     done: "Mark done",
@@ -82,6 +84,15 @@ export function answer(lang: Lang, text: string): Reply {
       lines: da
         ? ["Strømmen er billigst i nat mellem 02 og 05.", "Ca. 0,42 kr. per kWh. Kun selve strømprisen.", "Vask i det tidsrum, hvis det passer dig."]
         : ["Electricity is cheapest tonight between 02:00 and 05:00.", "About 0.42 DKK per kWh. The power price only.", "Wash then, if it suits you."],
+    };
+  }
+  if (/varmepumpe|heat pump|tag|roof|vindue|window|isolering|insulation|batteri|battery|projekt|project/.test(t)) {
+    return {
+      lines: da
+        ? ["De store projekter er varmepumpe, tag, vinduer, isolering og batteri.", "Jeg giver ikke en pris. En pris kræver et rigtigt tilbud.", "Intet bliver bestilt her."]
+        : ["The big projects are a heat pump, roof, windows, insulation and a battery.", "I will not give a price. A price needs a real quote.", "Nothing is ordered here."],
+      to: "/projekter",
+      action: da ? "Se projekterne" : "See the projects",
     };
   }
   if (/fyr|boiler|service|tilses|kalender|due|røg|smoke|tagrende|gutter/.test(t)) {

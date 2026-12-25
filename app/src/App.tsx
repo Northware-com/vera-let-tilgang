@@ -372,6 +372,14 @@ function Projects({ lang }: { lang: Lang }) {
             ? "N\u00e6ste skridt er et rigtigt bes\u00f8g. Jeg giver ikke en pris, og jeg bestiller ikke noget."
             : "The next step is a real visit. I will not give a price, and I will not order anything."}
         </p>
+        <ul className="mt-4 grid gap-2 text-xl">
+          {(lang === "da"
+            ? ["En person kommer og ser på det.", "Du får et skriftligt tilbud bagefter.", "Vera sætter ikke prisen."]
+            : ["A person comes and looks.", "You get a written quote afterwards.", "Vera does not set the price."]
+          ).map((line) => (
+            <li key={line} className="rounded-2xl bg-[#f7fbf8] p-3">{line}</li>
+          ))}
+        </ul>
         <VisitAsk lang={lang} project={picked} />
         <button className="mt-4 min-h-14 w-full rounded-2xl bg-[#0f5c3e] font-bold text-white" onClick={() => nav("/hjaelp")}>
           {copy[lang].helpTitle}

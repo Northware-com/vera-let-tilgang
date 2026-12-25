@@ -18,5 +18,10 @@ for (const lang of ["da", "en"] as const) {
     }
   }
 }
+const gutters = answer("da", "Hvornår skal tagrenderne renses?");
+if (!gutters.lines.join(" ").includes("18. marts") || gutters.to !== "/kalender") {
+  console.error("gutters routed wrong", gutters);
+  failed += 1;
+}
 if (failed) process.exit(1);
 console.log("copy check ok");

@@ -112,6 +112,15 @@ export function answer(lang: Lang, text: string, memory?: string | null): Reply 
         : ["Electricity is cheapest tonight between 02:00 and 05:00.", "About 0.42 DKK per kWh. The power price only.", "Wash then, if it suits you."],
     };
   }
+  if (/tagrende|gutter/.test(t)) {
+    return {
+      lines: da
+        ? ["Tagrenderne st\u00e5r til 18. marts.", "Intet er booket. Det er et eksempel.", "Det er ikke et nyt tag."]
+        : ["The gutters are due on 18 March.", "Nothing is booked. This is an example.", "This is not a new roof."],
+      to: "/kalender",
+      action: da ? "\u00c5bn kalenderen" : "Open the calendar",
+    };
+  }
   if (/varmepumpe|heat pump|tag|roof|vindue|window|isolering|insulation|batteri|battery|projekt|project/.test(t)) {
     return {
       lines: da

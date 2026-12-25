@@ -121,10 +121,14 @@ function Chat({ lang }: { lang: Lang }) {
   const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
     if (/start forfra|start over|slet alt|clear all/.test(q.toLowerCase())) {
-      localStorage.removeItem("vera-chat");
       localStorage.removeItem("vera-visits");
       localStorage.removeItem("vera-project");
-      setItems([]);
+      const cleared = [{
+        who: "vera" as const,
+        text: lang === "da" ? "Samtalen er slettet på denne telefon. Intet er sendt." : "The chat is deleted on this phone. Nothing was sent.",
+      }];
+      localStorage.setItem("vera-chat", JSON.stringify(cleared));
+      setItems(cleared);
       return;
     }
     if (/besøg|visit|ønske|wish/.test(q.toLowerCase())) {

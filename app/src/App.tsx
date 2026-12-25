@@ -99,16 +99,26 @@ function Shell({
 function Chat({ lang }: { lang: Lang }) {
   const c = copy[lang];
   const nav = useNavigate();
-  const [items, setItems] = useState<{ who: "me" | "vera"; text: string; to?: string; action?: string }[]>([]);
+  const [items, setItems] = useState<{ who: "me" | "vera"; text: string; to?: string; action?: string }[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("vera-chat") || "[]");
+    } catch {
+      return [];
+    }
+  });
   const [text, setText] = useState("");
   const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
     const reply = answer(lang, q, remembered);
-    setItems((prev) => [
-      ...prev,
-      { who: "me", text: q },
-      { who: "vera", text: reply.lines.join(" "), to: reply.to, action: reply.action },
-    ]);
+    setItems((prev) => {
+      const next = [
+        ...prev,
+        { who: "me" as const, text: q },
+        { who: "vera" as const, text: reply.lines.join(" "), to: reply.to, action: reply.action },
+      ];
+      localStorage.setItem("vera-chat", JSON.stringify(next.slice(-40)));
+      return next.slice(-40);
+    });
   }
   return (
     <section>

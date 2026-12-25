@@ -170,6 +170,17 @@ function Chat({ lang }: { lang: Lang }) {
         />
         <button className="min-h-14 rounded-2xl bg-[#0f5c3e] px-5 font-bold text-white">{c.send}</button>
       </form>
+      {items.length > 0 && (
+        <button
+          className="mt-3 min-h-12 text-[#8a4b12]"
+          onClick={() => {
+            localStorage.removeItem("vera-chat");
+            setItems([]);
+          }}
+        >
+          {lang === "da" ? "Slet samtalen på denne telefon" : "Delete the chat on this phone"}
+        </button>
+      )}
       <p className="mt-3 text-sm text-[#3d5248]">{c.rules}</p>
       <p className="mt-1 text-sm text-[#8a4b12]">{c.foot}</p>
     </section>
@@ -404,6 +415,24 @@ function Help({ lang }: { lang: Lang }) {
   );
 }
 
+function Visits({ lang }: { lang: Lang }) {
+  let visits: { project: string; name: string }[] = [];
+  try {
+    visits = JSON.parse(localStorage.getItem("vera-visits") || "[]");
+  } catch {
+    visits = [];
+  }
+  if (!visits.length) return null;
+  return (
+    <div className="mt-4 grid gap-2">
+      <p className="font-bold">{lang === "da" ? "Gemte ønsker. Ikke sendt." : "Saved wishes. Not sent."}</p>
+      {visits.map((visit, i) => (
+        <p key={i} className="rounded-2xl bg-[#f7fbf8] p-3">{visit.project}. {visit.name}</p>
+      ))}
+    </div>
+  );
+}
+
 function Home({ lang }: { lang: Lang }) {
   const nav = useNavigate();
   const c = copy[lang];
@@ -424,6 +453,7 @@ function Home({ lang }: { lang: Lang }) {
       <button className="mt-3 min-h-14 w-full rounded-2xl border" onClick={() => nav("/")}>
         {c.tagline}
       </button>
+      <Visits lang={lang} />
     </section>
   );
 }

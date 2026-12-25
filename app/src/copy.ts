@@ -105,7 +105,7 @@ export function answer(lang: Lang, text: string, memory?: string | null): Reply 
       action: da ? "Se ugen" : "See the week",
     };
   }
-  if (/billig|cheap|vask|wash|pris|price/.test(t)) {
+  if (/billig|cheap|vask|wash|pris|price/.test(t) && !/varmepumpe|heat pump|tag|roof|vindue|window|isolering|insulation|batteri|battery|projekt|project/.test(t)) {
     return {
       lines: da
         ? ["Strømmen er billigst i nat mellem 02 og 05.", "Ca. 0,42 kr. per kWh. Kun selve strømprisen.", "Vask i det tidsrum, hvis det passer dig."]

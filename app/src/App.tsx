@@ -88,6 +88,7 @@ function Chat({ lang }: { lang: Lang }) {
   const nav = useNavigate();
   const [items, setItems] = useState<{ who: "me" | "vera"; text: string; to?: string; action?: string }[]>([]);
   const [text, setText] = useState("");
+  const remembered = typeof localStorage !== "undefined" ? localStorage.getItem("vera-project") : null;
   function ask(q: string) {
     const reply = answer(lang, q);
     setItems((prev) => [
@@ -101,6 +102,7 @@ function Chat({ lang }: { lang: Lang }) {
       <div className="rounded-3xl bg-white p-5 shadow-sm">
         <p className="text-sm font-bold uppercase tracking-wide text-[#0f5c3e]">{c.weekTitle}</p>
         <p className="mt-1 font-serif text-3xl leading-tight">{c.weekLead}</p>
+        {remembered && <p className="mt-3 text-lg text-[#0f5c3e]">{remembered}</p>}
         <div className="mt-4 grid gap-2">
           {c.starters.map((q) => (
             <button key={q} className="min-h-14 rounded-2xl bg-[#f7fbf8] px-4 text-left" onClick={() => ask(q)}>
@@ -239,6 +241,8 @@ function Projects({ lang }: { lang: Lang }) {
     );
   }
   if (step >= questions[lang].length) {
+    const summary = `${picked}: ${answers.join(", ")}`;
+    localStorage.setItem("vera-project", summary);
     return (
       <section className="rounded-3xl bg-white p-5">
         <h2 className="font-serif text-3xl">{picked}</h2>

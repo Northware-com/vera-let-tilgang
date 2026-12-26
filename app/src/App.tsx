@@ -50,58 +50,32 @@ function Shell({
   const [big, setBig] = useState(() => localStorage.getItem("vera-big") === "1");
   const [contrast, setContrast] = useState(() => localStorage.getItem("vera-contrast") === "1");
   return (
-    <div className={`mx-auto min-h-screen max-w-3xl px-4 pb-28 pt-4 ${contrast ? "bg-black text-white" : "bg-[#f4f1e8] text-[#14211c]"} ${big ? "text-2xl" : ""}`}>
-      <p className="mb-3 rounded-2xl bg-[#fff4df] px-4 py-3 text-base text-[#8a4b12]">{c.banner}</p>
-      <header className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-4xl">Vera</h1>
-          <p className="text-lg text-[#3d5248]">{c.tagline}</p>
+    <div data-theme={contrast ? "dark" : "garden"} className={`mx-auto min-h-screen max-w-3xl bg-base-200 px-4 pb-28 pt-4 text-base-content ${big ? "text-2xl" : "text-lg"}`}>
+      <div className="alert alert-warning mb-4 text-base"><span>{c.banner}</span></div>
+      <header className="navbar mb-4 rounded-box bg-base-100 px-4 shadow-sm">
+        <div className="flex-1">
+          <h1 className="text-4xl">Vera</h1>
+          <p className="text-base opacity-70">{c.tagline}</p>
         </div>
         <div className="flex gap-2">
-          <button
-            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4 text-[#14211c]"
-            onClick={() => {
-              const next = !contrast;
-              setContrast(next);
-              localStorage.setItem("vera-contrast", next ? "1" : "0");
-            }}
-          >
+          <button className="btn btn-ghost" onClick={() => { const next = !contrast; setContrast(next); localStorage.setItem("vera-contrast", next ? "1" : "0"); }}>
             {lang === "da" ? "Kontrast" : "Contrast"}
           </button>
-          <button
-            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4 text-[#14211c]"
-            onClick={() => {
-              const next = !big;
-              setBig(next);
-              localStorage.setItem("vera-big", next ? "1" : "0");
-            }}
-          >
+          <button className="btn btn-ghost" onClick={() => { const next = !big; setBig(next); localStorage.setItem("vera-big", next ? "1" : "0"); }}>
             {lang === "da" ? "Større" : "Larger"}
           </button>
-          <button
-            className="min-h-12 rounded-full border border-[#e2dccf] bg-white px-4"
-            onClick={() => setLang(lang === "da" ? "en" : "da")}
-          >
+          <button className="btn btn-outline" onClick={() => setLang(lang === "da" ? "en" : "da")}>
             {c.lang}
           </button>
         </div>
       </header>
       {children}
-      <nav className="fixed inset-x-0 bottom-0 border-t border-[#e2dccf] bg-[#fffdf8]/95">
-        <div className="mx-auto grid max-w-3xl grid-cols-5">
-          {c.nav.map(([to, label]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) =>
-                `flex min-h-16 items-center justify-center text-center text-sm font-semibold ${isActive ? "text-[#0f5c3e]" : "text-[#3d5248]"}`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </div>
+      <nav className="dock dock-lg">
+        {c.nav.map(([to, label]) => (
+          <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "dock-active" : "")}>
+            <span className="dock-label">{label}</span>
+          </NavLink>
+        ))}
       </nav>
     </div>
   );
@@ -171,32 +145,34 @@ function Chat({ lang }: { lang: Lang }) {
   }
   return (
     <section>
-      <div className="rounded-3xl bg-white p-5 shadow-sm">
-        <p className="text-sm font-bold uppercase tracking-wide text-[#0f5c3e]">{c.weekTitle}</p>
-        <p className="mt-1 font-serif text-3xl leading-tight">{c.weekLead}</p>
+      <div className="card bg-base-100 shadow-md">
+        <div className="card-body">
+        <p className="text-sm font-bold uppercase tracking-wide text-primary">{c.weekTitle}</p>
+        <p className="font-serif text-3xl leading-tight">{c.weekLead}</p>
         {remembered && (
-          <button className="mt-3 min-h-14 w-full rounded-2xl bg-[#f7fbf8] px-4 text-left text-lg text-[#0f5c3e]" onClick={() => ask(lang === "da" ? "Hvad er næste skridt?" : "What is the next step?")}>
+          <button className="btn btn-lg btn-block justify-start" onClick={() => ask(lang === "da" ? "Hvad er næste skridt?" : "What is the next step?")}>
             {remembered}
           </button>
         )}
         <div className="mt-4 grid gap-2">
           {c.starters.map((q) => (
-            <button key={q} className="min-h-14 rounded-2xl bg-[#f7fbf8] px-4 text-left" onClick={() => ask(q)}>
+            <button key={q} className="btn btn-lg btn-block justify-start" onClick={() => ask(q)}>
               {q}
             </button>
           ))}
+        </div>
         </div>
       </div>
       <div className="mt-4 grid gap-3">
         {items.map((item, i) => (
           <div
             key={i}
-            className={`rounded-2xl px-4 py-3 text-xl leading-snug ${item.who === "me" ? "ml-10 bg-[#0f5c3e] text-white" : "bg-white"}`}
+            className={`chat ${item.who === "me" ? "chat-end" : "chat-start"}`}
           >
-            <p>{item.text}</p>
+            <div className={`chat-bubble text-lg ${item.who === "me" ? "chat-bubble-primary" : "chat-bubble-neutral"}`}>{item.text}</div>
             {item.who === "vera" && (
               <button
-                className="mt-3 min-h-12 rounded-xl border px-4 text-base"
+                className="btn btn-sm btn-ghost mt-2"
                 onClick={() => {
                   window.speechSynthesis.cancel();
                   const utter = new SpeechSynthesisUtterance(item.text);
@@ -208,7 +184,7 @@ function Chat({ lang }: { lang: Lang }) {
               </button>
             )}
             {item.to && item.action && (
-              <button className="mt-3 min-h-12 rounded-xl bg-[#0f5c3e] px-4 text-base font-bold text-white" onClick={() => nav(item.to!)}>
+              <button className="btn btn-primary mt-2" onClick={() => nav(item.to!)}>
                 {item.action}
               </button>
             )}
@@ -224,13 +200,8 @@ function Chat({ lang }: { lang: Lang }) {
           setText("");
         }}
       >
-        <input
-          className="min-h-14 flex-1 rounded-2xl border border-[#e2dccf] bg-white px-4"
-          placeholder={c.ask}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <button className="min-h-14 rounded-2xl bg-[#0f5c3e] px-5 font-bold text-white">{c.send}</button>
+        <input className="input input-bordered input-lg flex-1" placeholder={c.ask} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn btn-primary btn-lg">{c.send}</button>
       </form>
       {items.length > 0 && (
         <button
